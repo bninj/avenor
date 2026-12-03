@@ -7,6 +7,8 @@ import { TabBar } from './components/TabBar'
 import { Toaster } from './components/ui'
 import { TermSheet } from './components/Terms'
 import { Celebration } from './components/Celebration'
+import { TourOverlay } from './components/Tour'
+import DemoStart from './screens/DemoStart'
 import Welcome from './screens/Welcome'
 import Onboarding from './screens/Onboarding'
 import Home from './screens/Home'
@@ -23,8 +25,9 @@ import { Compare, Documents, Report } from './screens/Extras'
 
 const Pros = lazy(() => import('./screens/Pros'))
 const House = lazy(() => import('./screens/House'))
+const Calendar = lazy(() => import('./screens/Calendar'))
 
-const OPEN_ROUTES = ['/welcome', '/start', '/demo', '/selling', '/help']
+const OPEN_ROUTES = ['/welcome', '/start', '/demo', '/tour', '/selling', '/help']
 
 function Guard({ children }: { children: React.ReactNode }) {
   const profile = useApp((s) => s.profile)
@@ -33,7 +36,7 @@ function Guard({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
-// Remount the demo each time it is opened, so Restart always plays it from the start
+// Remount the tour's sign up each time it starts, so it always plays from the beginning
 function DemoRoute() {
   const loc = useLocation()
   return <Onboarding demo key={loc.key} />
@@ -69,7 +72,8 @@ function AppRoutes() {
           <Route path="/" element={<Navigate to="/home" replace />} />
           <Route path="/welcome" element={<Welcome />} />
           <Route path="/start" element={<Onboarding />} />
-          <Route path="/demo" element={<DemoRoute />} />
+          <Route path="/demo" element={<DemoStart />} />
+          <Route path="/tour" element={<DemoRoute />} />
           <Route path="/home" element={<Home />} />
           <Route path="/journey" element={<Journey />} />
           <Route path="/journey/:id" element={<StageScreen />} />
@@ -85,6 +89,7 @@ function AppRoutes() {
           <Route path="/documents" element={<Documents />} />
           <Route path="/compare" element={<Compare />} />
           <Route path="/report" element={<Report />} />
+          <Route path="/calendar" element={<Calendar />} />
           <Route path="*" element={<Navigate to="/home" replace />} />
         </Routes>
       </Suspense>
@@ -93,6 +98,7 @@ function AppRoutes() {
       <TermSheet />
       <Celebration />
       <Toaster />
+      <TourOverlay />
     </Guard>
   )
 }

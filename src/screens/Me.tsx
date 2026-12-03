@@ -1,13 +1,17 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { areas } from '../data/areas'
 import { gbp } from '../data/rates'
 import { pros } from '../data/pros'
 import { overallPercent, useApp } from '../store'
 import { Icon } from '../components/Icon'
-import { Avatar, Disclaimer, Screen, TopBar, toast } from '../components/ui'
+import { Avatar, Button, Disclaimer, Screen, Sheet, TopBar, toast } from '../components/ui'
+import type { Profile } from '../store'
 
 export default function Me() {
   const nav = useNavigate()
   const { profile, plan, saved, done, reset, intros } = useApp()
+  const [editing, setEditing] = useState(false)
   if (!profile) return null
   const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true
   const install = async () => {
@@ -20,7 +24,8 @@ export default function Me() {
   const rows: [string, string][] = [
     ['Looking in', `${profile.area}, ${profile.postcode}`],
     ['Budget', gbp(profile.budget)],
-    ['Saved so far', gbp(profile.savings)],
+    ['Saved so far', gbp(profile.savings) + (profile.guessed ? ' (example)' : '')],
+    ['Income a year', gbp(profile.income) + (profile.guessed ? ' (example)' : '')],
     ['First home', profile.firstTime ? 'Yes' : 'No'],
     ['Moving', profile.when],
   ]
@@ -34,12 +39,18 @@ export default function Me() {
           <p className="t-small text-muted">{plan === 'free' ? 'Free plan' : plan === 'premium' ? 'Premium' : 'Concierge'}, {overallPercent(done)}% through your journey</p>
         </div>
       </div>
-      {profile.randomised && (
-        <p className="mx-6 mt-4 rounded-2xl bg-gold-100 p-4 t-small">You skipped some questions, so we filled in examples.</p>
+      {(profile.randomised || profile.guessed) && (
+        <button onClick={() => setEditing(true)} className="mx-6 mt-4 w-[calc(100%-3rem)] text-left rounded-2xl bg-gold-100 p-4 t-small flex items-center gap-3">
+          <span className="flex-1">Some numbers are examples. Add your own so every screen uses them.</span>
+          <span className="font-semibold text-teal-800 shrink-0">Edit</span>
+        </button>
       )}
 
       <section className="px-6 mt-7">
-        <h2 className="t-h3 mb-2">Your plan</h2>
+        <div className="flex items-baseline justify-between mb-2">
+          <h2 className="t-h3">Your details</h2>
+          <button onClick={() => setEditing(true)} className="t-small font-semibold text-teal-800 min-h-10 px-1">Edit</button>
+        </div>
         <ul className="rounded-[22px] ring-1 ring-stone-200 divide-y divide-stone-200">
           {rows.map(([k, v]) => (
             <li key={k} className="flex justify-between gap-4 px-4 py-3.5"><span className="text-muted">{k}</span><span className="font-medium text-right num">{v}</span></li>
@@ -77,9 +88,10 @@ export default function Me() {
 
       <section className="mx-6 mt-7 rounded-[20px] ring-1 ring-stone-200 divide-y divide-stone-200 overflow-hidden">
         <MenuRow icon="spark" label="Sovarna Premium" onClick={() => nav('/premium')} />
-        <MenuRow icon="folder" label="Documents" onClick={() => nav('/documents')} />
-        <MenuRow icon="compare" label="Compare homes" onClick={() => nav('/compare')} />
-        <MenuRow icon="report" label="Structure report" onClick={() => nav('/report')} />
+        <MenuRow icon="calendar" label="Calendar" onClick={() => nav('/calendar')} />
+        <MenuRow icon="folder" label="Documents" locked={plan === 'free'} onClick={() => nav('/documents')} />
+        <MenuRow icon="compare" label="Compare homes" locked={plan === 'free'} onClick={() => nav('/compare')} />
+        <MenuRow icon="report" label="Plain English survey summary" locked={plan === 'free'} onClick={() => nav('/report')} />
         <MenuRow icon="tag" label="Selling a home" onClick={() => nav('/selling')} />
         {!standalone && <MenuRow icon="home" label="Add Sovarna to your Home Screen" onClick={install} />}
         <MenuRow icon="message" label="Send feedback on the beta" onClick={() => toast('Thanks! Feedback goes to the Sovarna team')} />
@@ -88,17 +100,79 @@ export default function Me() {
       </section>
 
       <Disclaimer className="px-6 mt-8" />
+      <EditProfile key={String(editing)} open={editing} profile={profile} onClose={() => setEditing(false)} />
       <p className="px-6 mt-3 t-micro font-normal text-stone-400">Photos from Wikimedia Commons, credited in the project’s CREDITS file. Professionals shown are demo profiles.</p>
     </Screen>
   )
 }
 
-function MenuRow({ icon, label, onClick }: { icon: 'spark' | 'tag' | 'message' | 'refresh' | 'home' | 'learn' | 'folder' | 'compare' | 'report'; label: string; onClick: () => void }) {
+function MenuRow({ icon, label, onClick, locked }: { icon: 'spark' | 'tag' | 'message' | 'refresh' | 'home' | 'learn' | 'folder' | 'compare' | 'report' | 'calendar'; label: string; onClick: () => void; locked?: boolean }) {
   return (
     <button onClick={onClick} className="w-full flex items-center gap-3 px-4 min-h-14 active:bg-stone-50">
       <Icon name={icon} size={20} className="text-teal-700" />
       <span className="flex-1 text-left font-medium">{label}</span>
+      {locked && <span className="t-micro rounded-full bg-gold-100 text-gold-600 px-2 py-0.5">Premium</span>}
       <Icon name="right" size={18} className="text-stone-400" />
     </button>
+  )
+}
+
+const WHEN = ['In the next 6 months', 'In 6 to 12 months', 'In a year or two', 'Just exploring']
+
+/** One place to change your numbers. Money, Ask, Compare and your plan all read from here. */
+function EditProfile({ open, profile, onClose }: { open: boolean; profile: Profile; onClose: () => void }) {
+  const updateProfile = useApp((s) => s.updateProfile)
+  const [f, setF] = useState(profile)
+  const num = (k: 'budget' | 'savings' | 'income', label: string, step: number) => (
+    <label className="block">
+      <span className="t-small text-muted">{label}</span>
+      <span className="mt-1 flex items-center rounded-2xl ring-1 ring-stone-200 focus-within:ring-2 focus-within:ring-teal-800 px-4">
+        <span className="text-muted">£</span>
+        <input inputMode="numeric" value={f[k] ? f[k].toLocaleString('en-GB') : ''} step={step}
+          onChange={(e) => setF({ ...f, [k]: Number(e.target.value.replace(/[^0-9]/g, '')) || 0 })}
+          className="flex-1 min-w-0 bg-transparent outline-none py-3.5 pl-1 num font-medium" />
+      </span>
+    </label>
+  )
+  return (
+    <Sheet open={open} onClose={onClose} label="Edit your details" tall>
+      <div className="px-6 pb-8 pt-2 space-y-5">
+        <div>
+          <h2 className="t-h1">Your details</h2>
+          <p className="t-small text-muted mt-1">Every screen updates to match.</p>
+        </div>
+        {num('budget', 'Budget for the home', 5000)}
+        {num('savings', 'Saved so far', 500)}
+        {num('income', 'Income a year, before tax', 1000)}
+        <div>
+          <span className="t-small text-muted">Looking in</span>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {areas.map((a) => (
+              <button key={a.id} onClick={() => setF({ ...f, area: a.name, postcode: a.district })} className={`min-h-10 rounded-full px-4 t-small font-semibold ${f.area === a.name ? 'bg-teal-800 text-white' : 'bg-stone-100'}`}>{a.name}</button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <span className="t-small text-muted">Moving</span>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {WHEN.map((w) => (
+              <button key={w} onClick={() => setF({ ...f, when: w })} className={`min-h-10 rounded-full px-4 t-small font-semibold ${f.when === w ? 'bg-teal-800 text-white' : 'bg-stone-100'}`}>{w}</button>
+            ))}
+          </div>
+        </div>
+        <label className="flex items-center justify-between rounded-2xl ring-1 ring-stone-200 px-4 py-3.5">
+          <span className="font-medium">This is my first home</span>
+          <input type="checkbox" checked={f.firstTime} onChange={(e) => setF({ ...f, firstTime: e.target.checked })} className="size-5 accent-teal-800" />
+        </label>
+        <Button onClick={() => {
+          const { budget, savings, income, area, postcode, when, firstTime } = f
+          const changed = savings !== profile.savings || income !== profile.income
+          updateProfile({ budget, area, postcode, when, firstTime, ...(changed ? { savings, income } : {}) })
+          useApp.setState((s) => (s.profile ? { profile: { ...s.profile, randomised: false } } : {}))
+          toast('Saved. Every screen now uses these numbers')
+          onClose()
+        }}>Save</Button>
+      </div>
+    </Sheet>
   )
 }

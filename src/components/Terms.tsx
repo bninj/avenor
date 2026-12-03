@@ -55,12 +55,21 @@ export function TermSheet() {
           <p className="t-small text-muted mb-1">In plain English</p>
           <h2 className="t-h1 mb-3 pr-8">{t.word}</h2>
           <p className="t-body text-teal-900/85">{t.plain}</p>
-          {t.example && <p className="mt-4 rounded-2xl bg-stone-50 p-4 t-small text-teal-900/80">{t.example}</p>}
-          {stage && (
-            <Button variant="ghost" className="mt-6" onClick={() => { close(); nav(`/journey/${stage.id}`) }}>
-              Where this comes up: stage {stage.n}
+          <div className="mt-5 border-l-2 border-gold-500 pl-4">
+            <p className="t-micro text-gold-600">Why it matters</p>
+            <p className="t-body text-teal-900/85 mt-1">{t.deep}</p>
+          </div>
+          {t.example && <p className="mt-5 rounded-2xl bg-stone-50 p-4 t-small text-teal-900/80">{t.example}</p>}
+          <div className="mt-6 space-y-2.5">
+            <Button icon="message" onClick={() => { close(); nav(`/ask?q=${encodeURIComponent(`Tell me more about ${t.word.replace(/ \(.*\)/, '').toLowerCase()}`)}`) }}>
+              Ask Sovarna about this
             </Button>
-          )}
+            {stage && (
+              <Button variant="ghost" onClick={() => { close(); nav(`/journey/${stage.id}`) }}>
+                Where this comes up: stage {stage.n}
+              </Button>
+            )}
+          </div>
         </div>
       )}
     </Sheet>

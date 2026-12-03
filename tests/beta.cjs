@@ -17,7 +17,7 @@ async function checks(p, who, label) {
     const bad = [];
     document.querySelectorAll('main *').forEach((el) => {
       const r = el.getBoundingClientRect();
-      if (r.width > 0 && r.right > w + 1 && !el.closest('.overflow-x-auto') && !el.closest('.leaflet-container') && !el.closest('canvas') && !el.classList.contains('prism-streak')) {
+      if (r.width > 0 && r.right > w + 1 && !el.closest('.overflow-x-auto') && !el.closest('.maplibregl-map') && !el.closest('canvas') && !el.classList.contains('prism-streak')) {
         const t = (el.innerText || el.getAttribute('aria-label') || el.tagName).slice(0, 30).replace(/\n/g, ' ');
         bad.push(t);
       }
@@ -30,7 +30,7 @@ async function checks(p, who, label) {
     const out = [];
     document.querySelectorAll('main button, main a, nav a, nav button').forEach((el) => {
       const r = el.getBoundingClientRect();
-      if (r.width === 0 || el.closest('p') || el.closest('.leaflet-control-attribution')) return; // inline text links are fine
+      if (r.width === 0 || el.closest('p') || el.closest('.maplibregl-ctrl-attrib')) return; // inline text links are fine
       if (r.height < 40 && r.width < 40) out.push((el.getAttribute('aria-label') || el.innerText || el.tagName).slice(0, 24).replace(/\n/g, ' '));
     });
     return out.slice(0, 5);
@@ -73,7 +73,7 @@ const see = async (p, text, t = 6000) => p.getByText(text, { exact: false }).fir
     await see(p, 'here’s your plan'); log('Priya, 19', true, 'Skipping all questions still gives a plan');
     await p.getByRole('button', { name: 'Start step 1' }).click();
     await p.getByRole('button', { name: 'Not now' }).click();
-    await see(p, 'of your home built'); log('Priya, 19', true, 'Lands on Home with a random profile');
+    await see(p, 'of your journey done'); log('Priya, 19', true, 'Lands on Home with a random profile');
     await checks(p, 'Priya, 19', 'Home on a small phone');
     await p.getByRole('link', { name: 'Learn' }).click();
     await p.getByLabel('Search the glossary').fill('lease');
@@ -109,12 +109,14 @@ const see = async (p, text, t = 6000) => p.getByText(text, { exact: false }).fir
     await checks(p, 'Jordan, 26', 'Plan reveal');
     await p.getByRole('button', { name: 'Start step 1' }).click();
     await p.getByRole('button', { name: 'Not now' }).click();
+    await p.getByText('Add up your savings').click(); await p.waitForTimeout(700); // Up next opens the stage
+    log('Jordan, 26', p.url().includes('/journey/budget'), 'Up next on Home opens the right stage');
     for (const t of ['Add up your savings', 'Check your credit report for free', 'Work out your upfront cash', 'Set your price range']) await p.getByText(t).click();
     await see(p, 'Foundations laid', 4000); log('Jordan, 26', true, 'Finishing stage 1 shows the house celebration');
     await p.getByRole('button', { name: 'Start stage 2' }).click();
     await see(p, 'The short version'); log('Jordan, 26', true, 'Celebration leads to stage 2');
     await go(p, '/money?tab=stamp');
-    await p.getByLabel('Home price').fill('320000');
+    await p.getByLabel('Your budget').fill('320000');
     await p.waitForTimeout(900);
     const hero = await p.locator('main').innerText();
     log('Jordan, 26', hero.includes('£1,000'), 'Stamp Duty on £320k first home is £1,000');
@@ -123,18 +125,18 @@ const see = async (p, text, t = 6000) => p.getByText(text, { exact: false }).fir
 
   // 3. Amira, 33, iPhone: asks a question, finds and contacts a solicitor, saves them
   await person(b, 'Amira, 33', 'iPhone 13', async (p) => {
-    await go(p, '/demo'); await p.getByRole('button', { name: 'Skip' }).click();
-    await see(p, 'of your home built');
+    await go(p, '/demo'); await p.getByRole('button', { name: /Jump in as Gurpreet/ }).click();
+    await see(p, 'of your journey done');
     await go(p, '/ask');
     await p.getByLabel('Your question').fill('how much deposit do I need');
     await p.getByRole('button', { name: 'Send' }).click();
-    await see(p, 'at least 5%', 8000); log('Amira, 33', true, 'Ask Sovarna answers a typed question');
+    await see(p, '5% deposit', 8000); log('Amira, 33', true, 'Ask Sovarna answers a typed question');
     await checks(p, 'Amira, 33', 'Ask Sovarna');
     await go(p, '/pros');
     await p.getByRole('button', { name: 'Solicitors', exact: true }).first().click();
     await p.getByRole('button', { name: 'Show the full list' }).click();
     await p.getByText('Sandhu Whitlock Solicitors').click();
-    await see(p, 'Checked on the SRA register'); log('Amira, 33', true, 'Opens a solicitor profile with register check');
+    await see(p, 'Checked on the official list'); log('Amira, 33', true, 'Opens a solicitor profile with register check');
     await checks(p, 'Amira, 33', 'Solicitor profile');
     await p.getByRole('button', { name: 'Request your free intro' }).click();
     await see(p, 'Intro sent'); log('Amira, 33', true, 'Requests an intro');
@@ -164,8 +166,8 @@ const see = async (p, text, t = 6000) => p.getByText(text, { exact: false }).fir
 
   // 5. Joan, 64, helping her son, large text setting
   await person(b, 'Joan, 64', 'iPhone 13', async (p) => {
-    await go(p, '/demo'); await p.getByRole('button', { name: 'Skip' }).click();
-    await see(p, 'of your home built');
+    await go(p, '/demo'); await p.getByRole('button', { name: /Jump in as Gurpreet/ }).click();
+    await see(p, 'of your journey done');
     await checks(p, 'Joan, 64', 'Home with large text');
     await go(p, '/journey/solicitor');
     await checks(p, 'Joan, 64', 'Stage with large text');
@@ -188,10 +190,10 @@ const see = async (p, text, t = 6000) => p.getByText(text, { exact: false }).fir
 
   // 8. Sam, 29, follows the journey: every task should lead somewhere useful and back
   await person(b, 'Sam, 29', 'iPhone 13', async (p) => {
-    await go(p, '/demo'); await p.getByRole('button', { name: 'Skip' }).click();
-    await see(p, 'of your home built');
+    await go(p, '/demo'); await p.getByRole('button', { name: /Jump in as Gurpreet/ }).click();
+    await see(p, 'of your journey done');
     const line = await p.locator('main').innerText();
-    log('Sam, 29', /2 steps left\. Finish them to add the walls\./.test(line), 'Home says how many steps are left and what they unlock');
+    log('Sam, 29', /2 steps left to add the walls\./.test(line), 'Home says how many steps are left and what they unlock');
     await go(p, '/journey/survey');
     await p.getByRole('button', { name: 'Find a surveyor' }).click();
     await see(p, 'Surveyors');
@@ -200,7 +202,7 @@ const see = async (p, text, t = 6000) => p.getByText(text, { exact: false }).fir
     await see(p, 'The short version'); log('Sam, 29', p.url().includes('/journey/survey'), 'Back to stage 6 returns to the right stage');
     await checks(p, 'Sam, 29', 'Stage with task buttons');
     await p.getByRole('button', { name: 'Which level' }).click();
-    await see(p, 'Level 2 suits most homes', 8000); log('Sam, 29', true, 'Task button asks Sovarna the right question automatically');
+    await see(p, 'suits most homes', 8000); log('Sam, 29', true, 'Task button asks Sovarna the right question automatically');
     await go(p, '/journey/budget');
     await p.getByText('Work out your upfront cash').click(); // untick it, the action reappears
     await p.getByRole('button', { name: 'Calculator' }).click();
@@ -215,8 +217,8 @@ const see = async (p, text, t = 6000) => p.getByText(text, { exact: false }).fir
 
   // 9. Lee, 35, opens odd links and uses Back a lot
   await person(b, 'Lee, 35', 'iPhone 13', async (p) => {
-    await go(p, '/demo'); await p.getByRole('button', { name: 'Skip' }).click();
-    await see(p, 'of your home built');
+    await go(p, '/demo'); await p.getByRole('button', { name: /Jump in as Gurpreet/ }).click();
+    await see(p, 'of your journey done');
     await go(p, '/pros?type=xyz');
     const txt = await p.locator('#app-root').innerText();
     log('Lee, 35', txt.includes('professionals'), 'A broken map link still shows all professionals, no blank screen');
@@ -253,10 +255,33 @@ const see = async (p, text, t = 6000) => p.getByText(text, { exact: false }).fir
     await p.getByRole('radio', { name: /Concierge/ }).click();
     await p.getByRole('button', { name: 'Start 14-day free trial' }).click(); await p.waitForTimeout(700);
     await go(p, '/report');
-    await see(p, 'Valentine Road'); log('Maya, 23', (await p.getByText('See plans').count()) === 0, 'Concierge unlocks the structure report');
-    await checks(p, 'Maya, 23', 'Structure report');
+    await see(p, 'Valentine Road'); log('Maya, 23', (await p.getByText('See plans').count()) === 0, 'Concierge unlocks the survey summary');
+    await checks(p, 'Maya, 23', 'Survey summary');
     await go(p, '/documents');
     await see(p, 'Your documents'); log('Maya, 23', true, 'Concierge unlocks the document folder');
+  });
+
+  // 11. Ruth, 31, books a handyman for moving day and finds it in her calendar
+  await person(b, 'Ruth, 31', 'iPhone 13', async (p) => {
+    await go(p, '/demo'); await p.getByRole('button', { name: /Jump in as Gurpreet/ }).click();
+    await see(p, 'of your journey done');
+    await go(p, '/pros?type=trades');
+    await see(p, 'Handymen'); await p.waitForSelector('.maplibregl-map', { timeout: 10000 });
+    log('Ruth, 31', true, 'The 3D map opens on handymen and trades');
+    await checks(p, 'Ruth, 31', 'Trades map');
+    await p.getByRole('button', { name: 'Show the full list' }).click();
+    await p.getByText('Fixwell', { exact: false }).first().click();
+    await p.getByRole('radiogroup', { name: 'Day' }).getByRole('radio').nth(1).click();
+    await p.getByRole('radiogroup', { name: 'Time' }).locator('button:not([disabled])').first().click();
+    await p.getByRole('button', { name: /^Book / }).click();
+    await see(p, 'Add to my phone'); log('Ruth, 31', true, 'Books a home visit in three taps');
+    await go(p, '/calendar');
+    await see(p, 'Fixwell'); log('Ruth, 31', true, 'The booking appears in her calendar');
+    await checks(p, 'Ruth, 31', 'Calendar');
+    await go(p, '/me');
+    await p.getByRole('button', { name: 'Edit' }).first().click();
+    await see(p, 'Every screen updates to match');
+    await checks(p, 'Ruth, 31', 'Edit details');
   });
 
   // 7. A judge on a 1366x768 laptop, keyboard only
@@ -265,8 +290,10 @@ const see = async (p, text, t = 6000) => p.getByText(text, { exact: false }).fir
     const ctx = await b.newContext({ viewport: { width: 1366, height: 768 } });
     const p = await ctx.newPage(); const errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
-    await p.goto(BASE + '#/demo'); await p.waitForFunction(() => location.hash.includes('home'), null, { timeout: 30000 }).catch(() => {});
-    log(who, p.url().includes('/home'), 'Demo plays by itself and lands on Home');
+    await p.goto(BASE + '#/demo'); await p.waitForTimeout(1500);
+    log(who, (await p.getByText('How would you like to see it?').count()) > 0, 'The QR link asks how you want to see it, nothing rushes');
+    await p.getByRole('button', { name: /Jump in as Gurpreet/ }).click(); await p.waitForTimeout(1200);
+    log(who, p.url().includes('/home'), 'Jump in lands on Home');
     const phone = await p.evaluate(() => { const r = document.querySelector('.phone-shell').getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), h: innerHeight } });
     log(who, phone.top >= 0 && phone.bottom <= phone.h, `Whole phone visible on a 768px screen (${phone.top} to ${phone.bottom})`);
     await p.keyboard.press('Tab'); await p.keyboard.press('Tab');
@@ -274,10 +301,15 @@ const see = async (p, text, t = 6000) => p.getByText(text, { exact: false }).fir
     log(who, focus !== 'none', 'Keyboard focus is visible');
     await p.getByRole('button', { name: /Make an offer/ }).click(); await p.waitForTimeout(800);
     log(who, p.url().includes('/journey/offer'), 'Clicking a stage on the side panel opens it on the phone');
-    await p.getByRole('button', { name: 'Restart' }).click(); await p.waitForTimeout(1500);
-    log(who, p.url().includes('/demo'), 'Restart on the side panel plays the demo again');
-    await p.waitForFunction(() => location.hash.includes('home'), null, { timeout: 30000 }).catch(() => {});
-    log(who, p.url().includes('/home'), 'The restarted demo finishes on Home');
+    await p.getByRole('button', { name: 'Start over' }).click(); await p.waitForTimeout(1500);
+    log(who, p.url().includes('/demo'), 'Start over on the side panel goes back to the choice screen');
+    await p.getByRole('button', { name: /Watch the tour/ }).click();
+    await p.getByRole('region', { name: 'Guided tour' }).waitFor({ timeout: 5000 });
+    log(who, true, 'Watch the tour shows captions with pause and skip');
+    await p.getByRole('button', { name: 'Pause' }).click(); await p.waitForTimeout(500);
+    log(who, (await p.getByRole('button', { name: 'Play' }).count()) === 1, 'The tour can be paused');
+    await p.getByRole('button', { name: 'End tour' }).click(); await p.waitForTimeout(600);
+    log(who, (await p.getByRole('region', { name: 'Guided tour' }).count()) === 0, 'The tour can be closed at any time');
     log(who, errors.length === 0, `No errors${errors.length ? ' -> ' + errors[0] : ''}`);
     await p.screenshot({ path: `${OUT}/judge.png` });
     await ctx.close();

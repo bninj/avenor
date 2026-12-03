@@ -5,7 +5,7 @@
 - **Live demo:** https://bninj.github.io/avenor/#/demo
 - **Normal start:** https://bninj.github.io/avenor/
 
-The `#/demo` link is the one for the QR code (`brand/qr-demo.png` and `.svg`, ready to print). It fills in the sign-up by itself and lands on the home screen in about 10 seconds, with stage 1 done and stage 2 half done. A judge can finish stage 2 and watch the 3D house build.
+The `#/demo` link is the one for the QR code (`brand/qr-demo.png` and `.svg`, ready to print). It doesn't rush anyone. It asks how they want to see the app: **try it yourself** (the real sign up), **watch the tour** (the app plays itself with captions, and can be paused, stepped back or closed), or **jump in as Gurpreet** (straight to Home with stage 1 done and stage 2 half done).
 
 ## What's in it
 
@@ -13,15 +13,18 @@ The `#/demo` link is the one for the QR code (`brand/qr-demo.png` and `.svg`, re
 |---|---|
 | Welcome | Buying or selling. Selling is "coming soon" with a waitlist |
 | Quick profile | First name, then four tap-to-answer questions. Every question can be skipped; skipped answers are filled in with realistic examples |
-| Home | Progress, next step, your 3D home, word of the day, Birmingham areas, nearby pros |
+| Home | Your 3D home and progress, the one next step, quick links, your next booking, word of the day |
 | Journey | The 7 stages: budget, mortgage, search, offer, solicitor, survey, keys |
 | Stage | Three short points, tappable glossary words, checklist, official links, find a pro, Premium extra |
-| Learn | Five-minute lessons (most locked behind Premium) and a searchable glossary |
+| Learn | Five-minute lessons (most locked behind Premium) and a glossary. Each word has a plain meaning, why it matters, and a button to ask Sovarna about it |
 | Money | Upfront cash, Stamp Duty, monthly cost and saving plan calculators |
-| Pros | Map of Birmingham with checked solicitors, mortgage advisers, surveyors and agents. Contact details locked behind Premium |
+| Pros | 3D map of Birmingham with checked mortgage advisers, solicitors, surveyors (by survey level), agents (estate, buying, new build) and handymen and trades. Sorted by distance. Book a slot straight from a profile |
+| Calendar | Every booking in one place. Booking a pro ticks the matching journey task. Add any booking to your phone's calendar |
+| Compare homes | Five homes side by side on the real cost: monthly total, cash on the day, space, and warnings. Add your own home |
+| Me | Your details, which you can edit. Money, Ask and Compare all use them |
 | Your home | A 3D house that gains a piece for each finished stage |
-| Premium | Free, Premium £7.49 and Concierge £18.99 (concept pricing, no payment taken) |
-| Ask Sovarna | Scripted AI helper with suggested questions |
+| Premium | Free, Premium and Concierge, paid monthly, quarterly or yearly (concept pricing, no payment taken) |
+| Ask Sovarna | A chat you can type anything into. Answers use your own numbers and link to the right tool. Runs on the phone with no paid AI service |
 
 On a laptop the app shows inside a phone frame, with a QR code and "things to try" beside it.
 
@@ -59,7 +62,8 @@ node tests/beta.cjs https://bninj.github.io/avenor/
 | Sam, 29 | iPhone 13 | Follows task buttons out to the map, calculator and Ask, then back to the stage |
 | Lee, 35 | iPhone 13 | Opens broken links, uses Back from pages opened straight from a link |
 | Maya, 23 | iPhone 13 | Sees the plans after sign up, previews features, upgrades to Concierge |
-| A judge | 1366 by 768 laptop | Watches the demo, uses the keyboard, clicks stages on the side panel |
+| Ruth, 31 | iPhone 13 | Books a handyman on the 3D map, finds it in her calendar, edits her details |
+| A judge | 1366 by 768 laptop | Picks how to see the demo, uses the keyboard, clicks stages, plays and pauses the tour |
 
 ## Overlap sweep
 

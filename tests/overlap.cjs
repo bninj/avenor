@@ -10,6 +10,7 @@ const SCREENS = [
   '/welcome', '/start', '/home', '/journey', '/journey/budget', '/journey/mortgage', '/journey/completion',
   '/learn', '/money?tab=upfront', '/money?tab=stamp', '/money?tab=monthly', '/money?tab=deposit',
   '/pros', '/pros?type=solicitor&id=okonjo', '/house', '/premium', '/premium?first=1', '/ask', '/me', '/help', '/selling', '/documents', '/compare', '/report', '/compare?preview=1',
+  '/calendar', '/demo', '/pros?type=trades', '/pros?type=surveyor&kind=HomeBuyer%20Report',
 ];
 const DEVICES = [['iPhone SE', {}], ['iPhone 13', {}], ['Pixel 7', {}], ['iPhone 13', { largeText: true }]];
 
@@ -23,7 +24,7 @@ async function sweep(p) {
     const navR = nav ? nav.getBoundingClientRect() : null;
     // 1. Covered buttons and links: whatever is on top at their centre must be them (or inside them)
     document.querySelectorAll('#app-root button, #app-root a, #app-root input').forEach((el) => {
-      if (!visible(el) || el.closest('.leaflet-container') || el.closest('[aria-hidden="true"]')) return;
+      if (!visible(el) || el.closest('.maplibregl-map') || el.closest('[aria-hidden="true"]')) return;
       const r = el.getBoundingClientRect();
       const x = Math.min(Math.max(r.left + r.width / 2, 1), vw - 1), y = Math.min(Math.max(r.top + r.height / 2, 1), vh - 1);
       const top = document.elementFromPoint(x, y);
@@ -38,7 +39,7 @@ async function sweep(p) {
     });
     // 2. Overlapping text blocks
     const texts = [...document.querySelectorAll('#app-root p, #app-root h1, #app-root h2, #app-root h3, #app-root li > span, #app-root button > span')]
-      .filter((el) => visible(el) && el.innerText.trim() && !el.closest('.leaflet-container') && !el.closest('[aria-hidden="true"]'));
+      .filter((el) => visible(el) && el.innerText.trim() && !el.closest('.maplibregl-map') && !el.closest('[aria-hidden="true"]'));
     for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
       const a = texts[i], b = texts[j];
       if (a.contains(b) || b.contains(a)) continue;
@@ -55,7 +56,7 @@ async function sweep(p) {
     // 3. Sideways overflow
     document.querySelectorAll('#app-root *').forEach((el) => {
       const r = el.getBoundingClientRect();
-      if (r.width > 0 && r.right > vw + 1 && !el.closest('.overflow-x-auto') && !el.closest('.leaflet-container') && !el.closest('canvas') && !el.classList.contains('prism-streak') && !el.closest('[aria-hidden="true"]') && getComputedStyle(el).position !== 'fixed') {
+      if (r.width > 0 && r.right > vw + 1 && !el.closest('.overflow-x-auto') && !el.closest('.maplibregl-map') && !el.closest('canvas') && !el.classList.contains('prism-streak') && !el.closest('[aria-hidden="true"]') && getComputedStyle(el).position !== 'fixed') {
         const scroller = el.closest('main'); if (scroller && getComputedStyle(scroller).overflowX === 'hidden') return;
         issues.push(`off screen: "${label(el)}"`);
       }

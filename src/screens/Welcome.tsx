@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import { useNavigate } from 'react-router-dom'
 import { Logo } from '../components/Logo'
 import { Button } from '../components/ui'
+import { startTour } from '../components/Tour'
 import type { HousePart } from '../data/stages'
 
 const HouseCanvas = lazy(() => import('../components/HouseCanvas'))
@@ -22,7 +23,7 @@ export default function Welcome() {
       <span className="prism-streak" aria-hidden="true" />
       <div className="px-6 pt-5 flex items-center justify-between">
         <Logo size={26} />
-        <button onClick={() => nav('/demo')} className="t-small font-medium text-muted min-h-11 px-2">Watch demo</button>
+        <button onClick={() => startTour(nav)} className="t-small font-medium text-muted min-h-11 px-2">Watch the tour</button>
       </div>
 
       <div className="relative flex-1 min-h-0">

@@ -6,13 +6,15 @@ import { Button, IconButton, RollingNumber, tick, toast } from '../components/ui
 import { demoProfile, randomProfile, useApp, type Profile } from '../store'
 import { gbp, rates, stampDuty } from '../data/rates'
 import { areas } from '../data/areas'
+import { tourNext, tourSleep, useTour } from '../components/Tour'
 import type { HousePart } from '../data/stages'
 
 const HouseCanvas = lazy(() => import('../components/HouseCanvas'))
 const PARTS: HousePart[] = ['foundation', 'walls', 'windows', 'door', 'roof']
 const WHEN = ['In the next 6 months', 'In 6 to 12 months', 'In a year or two', 'Just exploring']
 const STEPS = 5
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+// The tour plays at a calm pace, and waits while it is paused
+const sleep = (ms: number) => tourSleep(ms * 1.5)
 const k = (n: number) => `£${Math.round(n / 1000)}k`
 
 // Content rises in as one short cascade; the old step steps back quickly
@@ -44,7 +46,7 @@ export default function Onboarding({ demo = false }: { demo?: boolean }) {
   useEffect(() => () => window.clearTimeout(timer.current), [])
   const back = () => {
     window.clearTimeout(timer.current)
-    if (demo) { stop.current = true; nav('/welcome'); return } // leaving the demo stops it
+    if (demo) { stop.current = true; nav('/demo'); return } // leaving the tour stops it
     if (stepRef.current) setStep(stepRef.current - 1)
     else nav('/welcome')
   }
@@ -52,15 +54,16 @@ export default function Onboarding({ demo = false }: { demo?: boolean }) {
     const current = { ...raw, name: raw.name?.trim() || undefined }
     if (!current.name) delete current.name
     const answeredAll = ['name', 'firstTime', 'area', 'budget', 'when'].every((k) => k in current)
-    const profile = { ...randomProfile(current), ...current, randomised: !answeredAll } as Profile
+    // Savings and income aren't asked in the quick sign up, so they start as examples the person can edit
+    const profile = { ...randomProfile(current), ...current, randomised: !answeredAll, guessed: true } as Profile
     setAnswered(STEPS)
     setPlan(profile)
   }
   const go = () => {
     if (!plan) return
-    if (demo) startDemo(plan)
-    else setProfile(plan)
-    nav(demo ? '/premium?first=1&demo=1' : '/premium?first=1', { replace: true }) // plans first, like most apps
+    if (demo) { startDemo(plan); tourNext(); return }
+    setProfile(plan)
+    nav('/premium?first=1', { replace: true }) // plans first, like most apps
   }
 
   // ── Self-playing demo ──
@@ -70,12 +73,12 @@ export default function Onboarding({ demo = false }: { demo?: boolean }) {
     const run = async () => {
       await sleep(600)
       for (const ch of demoProfile.name) {
-        if (stop.current) return
+        if (stop.current || !useTour.getState().on) return
         setP((x) => ({ ...x, name: (x.name ?? '') + ch }))
         await sleep(95)
       }
       const press = async (id: string, patch: Partial<Profile>, next: number) => {
-        if (stop.current) return
+        if (stop.current || !useTour.getState().on) return
         await sleep(380); setTouch(id); await sleep(260)
         setP((x) => ({ ...x, ...patch })); await sleep(380)
         setTouch(null); setAnswered(next); setStep(Math.min(next, STEPS - 1))
@@ -89,14 +92,14 @@ export default function Onboarding({ demo = false }: { demo?: boolean }) {
       if (stop.current) return
       setAnswered(5); setPlan(demoProfile)
       await sleep(3600)
-      if (!stop.current) { startDemo(demoProfile); nav('/premium?first=1&demo=1', { replace: true }) }
+      if (!stop.current && useTour.getState().on) { startDemo(demoProfile); tourNext() }
     }
     run()
     return () => { stop.current = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demo])
 
-  const skipDemo = () => { stop.current = true; startDemo(demoProfile); nav('/home', { replace: true }) }
+  const skipDemo = () => { stop.current = true; startDemo(demoProfile); tourNext() }
   const hot = (id: string) => (touch === id ? 'scale-[0.98] ring-2 ring-gold-500' : '')
 
   const chips = [

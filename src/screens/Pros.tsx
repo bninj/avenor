@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useDragControls } from 'motion/react'
-import { MapContainer, Marker, TileLayer, useMap } from 'react-leaflet'
-import L from 'leaflet'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { pros, proTypeLabel, type Pro } from '../data/pros'
+import { byDistance, kindInfo, kmBetween, pros, proTypeLabel, type Pro } from '../data/pros'
+import ProMap from '../components/ProMap'
+import { BookSlot } from '../components/BookSlot'
 import type { ProType } from '../data/stages'
 import { areas } from '../data/areas'
 import { freeIntroUsed, useApp } from '../store'
@@ -13,34 +13,8 @@ import { ReturnPill } from '../components/TaskRow'
 
 const FILTERS: { id: ProType | 'all'; label: string }[] = [
   { id: 'all', label: 'All' },
-  { id: 'adviser', label: 'Mortgage' },
-  { id: 'solicitor', label: 'Solicitors' },
-  { id: 'surveyor', label: 'Surveyors' },
-  { id: 'agent', label: 'Agents' },
+  ...(Object.keys(proTypeLabel) as ProType[]).map((id) => ({ id, label: proTypeLabel[id].short })),
 ]
-const TOP = 132
-// Small drawn icons per profession (stroke follows the pin's colour)
-const glyph: Record<ProType, string> = {
-  adviser: '<path d="M15 8.5A3 3 0 0 0 9.6 10v6.5H15M8 13h5" />',
-  solicitor: '<path d="M12 5v14M7 19h10M6 8h12M6 8l-2.5 5h5zM18 8l-2.5 5h5z" />',
-  surveyor: '<path d="M5 19h14M7 19v-6l5-4 5 4v6" /><path d="M10 19v-3h4v3" />',
-  agent: '<path d="M6 20V5M6 6h11l-2.5 3L17 12H6" />',
-}
-
-function pinIcon(p: Pro, active: boolean) {
-  return L.divIcon({
-    className: '',
-    iconSize: [0, 0],
-    html: `<div style="transform:translate(-50%,-100%);display:inline-flex;align-items:center;gap:5px;white-space:nowrap;padding:6px 10px 6px 7px;border-radius:999px;font:600 13px 'Albert Sans Variable',sans-serif;box-shadow:0 2px 10px rgba(11,43,42,.22);${active ? 'background:#123F3B;color:#fff;transform:translate(-50%,-100%) scale(1.08)' : 'background:#fff;color:#0C2A27'}">
-      <span style="display:grid;place-items:center;width:20px;height:20px;border-radius:999px;${active ? 'background:#C79B4E;color:#0C2A27' : 'background:#F5EBD8;color:#A47B33'}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${glyph[p.type]}</svg></span>${p.rating.toFixed(1)}</div>`,
-  })
-}
-
-function FlyTo({ lat, lng, zoom }: { lat: number; lng: number; zoom: number }) {
-  const map = useMap()
-  useEffect(() => { map.flyTo([lat, lng], zoom, { duration: 0.8 }) }, [lat, lng, zoom, map])
-  return null
-}
 
 export default function Pros() {
   const [params, setParams] = useSearchParams()
@@ -49,11 +23,14 @@ export default function Pros() {
   const rawType = params.get('type')
   const type: ProType | 'all' = rawType && rawType in proTypeLabel ? (rawType as ProType) : 'all'
   const openId = params.get('id')
+  const kinds = type === 'all' ? undefined : kindInfo[type]
+  const rawKind = params.get('kind')
+  const kind = kinds?.find((k) => k.kind === rawKind) ?? null
   const [focus, setFocus] = useState<string | null>(openId)
-  const list = useMemo(() => (type === 'all' ? pros : pros.filter((p) => p.type === type)), [type])
   const home = areas.find((a) => a.name === profile?.area) ?? { lat: 52.4580, lng: -1.9000 }
+  const list = useMemo(() => byDistance(pros.filter((p) => (type === 'all' || p.type === type) && (!kind || p.kinds.includes(kind.kind))), home), [type, kind, home.lat, home.lng]) // eslint-disable-line react-hooks/exhaustive-deps
+  const TOP = kinds ? 178 : 132
   const open = pros.find((p) => p.id === openId) ?? null
-  const focusPro = pros.find((p) => p.id === focus)
 
   const [expanded, setExpanded] = useState(false)
   const controls = useDragControls()
@@ -69,18 +46,13 @@ export default function Pros() {
   const panelH = h - TOP
   const collapsedY = Math.max(0, panelH - Math.round(h * 0.4))
 
-  const setType = (t: string) => { const n = new URLSearchParams(params); if (t === 'all') n.delete('type'); else n.set('type', t); n.delete('id'); setParams(n, { replace: true }) }
+  const setType = (t: string) => { const n = new URLSearchParams(params); if (t === 'all') n.delete('type'); else n.set('type', t); n.delete('id'); n.delete('kind'); setParams(n, { replace: true }) }
+  const setKind = (k: string | null) => { const n = new URLSearchParams(params); if (k) n.set('kind', k); else n.delete('kind'); n.delete('id'); setParams(n, { replace: true }) }
   const openPro = (id: string | null) => { const n = new URLSearchParams(params); if (id) n.set('id', id); else n.delete('id'); setParams(n, { replace: true }); if (id) setFocus(id) }
 
   return (
     <main ref={wrap} className="screen-tab absolute inset-0 overflow-hidden bg-stone-100">
-      <MapContainer center={[home.lat, home.lng]} zoom={12} zoomControl={false} attributionControl className="absolute inset-x-0 top-0 z-0" style={{ height: '62%' }}>
-        <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; OpenStreetMap contributors' />
-        {list.map((p) => (
-          <Marker key={p.id} position={[p.lat, p.lng]} icon={pinIcon(p, p.id === focus)} eventHandlers={{ click: () => openPro(p.id) }} zIndexOffset={p.id === focus ? 1000 : 0} />
-        ))}
-        {focusPro && <FlyTo lat={focusPro.lat} lng={focusPro.lng} zoom={13} />}
-      </MapContainer>
+      <ProMap list={list} focus={focus} home={home} onSelect={openPro} top={TOP} className="absolute inset-x-0 top-0 z-0" style={{ height: '64%' }} />
 
       {/* Floating search + filters, Airbnb style */}
       <div className="absolute inset-x-0 top-0 z-[500] p-4 space-y-3 pointer-events-none">
@@ -94,9 +66,17 @@ export default function Pros() {
         <div className="pointer-events-auto"><ReturnPill /></div>
         <div className="pointer-events-auto flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4">
           {FILTERS.map((f) => (
-            <button key={f.id} onClick={() => setType(f.id)} className={`shrink-0 min-h-10 rounded-full px-4 t-small font-semibold shadow-pill transition-colors ${type === f.id ? 'bg-teal-800 text-teal-50' : 'bg-white'}`}>{f.label}</button>
+            <button key={f.id} onClick={() => setType(f.id)} aria-pressed={type === f.id} className={`shrink-0 min-h-10 rounded-full px-4 t-small font-semibold shadow-pill transition-colors ${type === f.id ? 'bg-teal-800 text-teal-50' : 'bg-white'}`}>{f.label}</button>
           ))}
         </div>
+        {kinds && (
+          <div className="pointer-events-auto flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4" role="group" aria-label="Type">
+            {kinds.map((k) => (
+              <button key={k.kind} onClick={() => setKind(kind?.kind === k.kind ? null : k.kind)} aria-pressed={kind?.kind === k.kind}
+                className={`shrink-0 min-h-9 rounded-full px-3.5 t-micro font-semibold transition-colors backdrop-blur ${kind?.kind === k.kind ? 'bg-gold-100 text-teal-900 ring-1 ring-gold-500/60' : 'bg-white/85 text-teal-900 ring-1 ring-teal-900/[0.08]'}`}>{k.kind}</button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* List panel: peeks over the map, slides up to full height. The map and list never share a gesture. */}
@@ -123,8 +103,8 @@ export default function Pros() {
           className="shrink-0 pt-3 pb-2 px-5 text-left touch-none"
         >
           <span className="block mx-auto h-1.5 w-10 rounded-full bg-stone-200 mb-3" />
-          <span className="block t-h3">{list.length} {type === 'all' ? 'professionals' : proTypeLabel[type].many.toLowerCase()}</span>
-          <span className="t-small text-muted flex items-center gap-1.5 mt-0.5"><Icon name="shield" size={15} className="text-teal-700" /> Checked on official registers</span>
+          <span className="block t-h3">{list.length} {kind ? kind.kind.toLowerCase() + (list.length === 1 ? '' : 's').replace(/ss$/, 's') : type === 'all' ? 'professionals' : proTypeLabel[type].many.toLowerCase()}</span>
+          <span className="t-small text-muted flex items-center gap-1.5 mt-0.5">{kind ? kind.line : <><Icon name="shield" size={15} className="text-teal-700" /> Checked on official registers</>}</span>
         </button>
         <div className={`flex-1 min-h-0 overscroll-contain no-scrollbar ${expanded ? 'overflow-y-auto' : 'overflow-hidden'}`}>
           <ul className="px-5 pt-2 space-y-3 pb-48">
@@ -135,12 +115,12 @@ export default function Pros() {
                     <Avatar name={p.person} tone={p.tone} size={52} />
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold leading-snug">{p.firm}</p>
-                      <p className="t-small text-muted flex items-center gap-1">{p.person}, {p.area}<span className="w-1.5" /><Icon name="star" size={13} fill="currentColor" stroke={0} className="text-gold-500" /><span className="text-teal-900 font-semibold num">{p.rating}</span></p>
+                      <p className="t-small text-muted flex items-center gap-1">{p.area}, <span className="num">{kmBetween(home, p) < 0.5 ? 'close by' : `${kmBetween(home, p).toFixed(1)} km`}</span><span className="w-1.5" /><Icon name="star" size={13} fill="currentColor" stroke={0} className="text-gold-500" /><span className="text-teal-900 font-semibold num">{p.rating}</span></p>
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-1.5 mt-3">
+                    {p.kinds.slice(0, 2).map((k) => <Badge key={k} icon="check">{k}</Badge>)}
                     <Badge icon="shield">{p.register} checked</Badge>
-                    {p.ftb && <Badge icon="key">First-time buyers</Badge>}
                     <Badge icon="clock">{p.replies.replace('Usually replies', 'Replies')}</Badge>
                   </div>
                 </button>
@@ -162,14 +142,14 @@ export default function Pros() {
 
       <Sheet open={!!open} onClose={() => openPro(null)} label={open?.firm ?? 'Professional'} tall>
         {open && (
-          <ProSheet p={open} saved={!!saved[open.id]} onSave={() => { toggleSaved(open.id); toast(saved[open.id] ? 'Removed from saved' : 'Saved to your dashboard') }} onPremium={() => nav('/premium')} />
+          <ProSheet p={open} saved={!!saved[open.id]} onSave={() => { toggleSaved(open.id); toast(saved[open.id] ? 'Removed from saved' : 'Saved. Find it in Me') }} onPremium={() => nav('/premium')} />
         )}
       </Sheet>
     </main>
   )
 }
 
-function Badge({ icon, children }: { icon: 'shield' | 'key' | 'clock'; children: React.ReactNode }) {
+function Badge({ icon, children }: { icon: 'shield' | 'key' | 'clock' | 'check'; children: React.ReactNode }) {
   return <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-1 t-micro"><Icon name={icon} size={13} />{children}</span>
 }
 
@@ -199,12 +179,26 @@ function ProSheet({ p, saved, onSave, onPremium }: { p: Pro; saved: boolean; onS
       <div className="mt-5 rounded-2xl bg-teal-50 p-4 flex gap-3">
         <span className="text-teal-700"><Icon name="shield" size={22} /></span>
         <div className="t-small">
-          <p className="font-semibold">Checked on the {p.register} register</p>
-          <p className="text-muted">{p.registerNo}. Insurance and reviews checked too.</p>
+          <p className="font-semibold">Checked on the official list</p>
+          <p className="text-muted">Insurance and reviews checked too.</p>
         </div>
       </div>
 
       <p className="t-body mt-5">{p.about}</p>
+
+      <ul className="mt-4 space-y-2">
+        {p.kinds.map((k) => {
+          const info = kindInfo[p.type]?.find((x) => x.kind === k)
+          return (
+            <li key={k} className="flex gap-3 rounded-2xl bg-stone-50 px-4 py-3">
+              <Icon name="check" size={18} stroke={2.4} className="text-teal-700 mt-0.5" />
+              <span className="t-small"><span className="font-semibold">{k}</span>{info && <span className="text-muted">. {info.line}</span>}</span>
+            </li>
+          )
+        })}
+      </ul>
+
+      <BookSlot p={p} />
 
       <ul className="mt-5 space-y-3 t-small">
         <li className="flex gap-3"><Icon name="money" size={20} className="text-muted" /><span><span className="text-muted">Fees: </span>{p.fee}</span></li>

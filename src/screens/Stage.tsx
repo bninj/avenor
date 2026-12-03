@@ -96,7 +96,7 @@ export default function StageScreen() {
         <section className="px-6 mt-8">
           <button onClick={() => nav('/premium')} className="w-full text-left rounded-[20px] hero-light grain grain-light p-5 flex items-center gap-4">
             <span className="flex-1">
-              <span className="t-small text-gold-600 block">{plan === 'free' ? 'With Premium' : 'In your plan'}</span>
+              <span className="t-small text-gold-600 block">{plan === 'free' ? 'With Premium' : 'Included in your plan'}</span>
               <span className="block t-h3 mt-0.5">{s.premiumTip}</span>
             </span>
             <Icon name={plan === 'free' ? 'lock' : 'right'} size={20} />

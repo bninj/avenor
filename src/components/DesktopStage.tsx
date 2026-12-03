@@ -64,9 +64,9 @@ function JourneyPanel() {
         })}
       </ol>
       <div className="mt-4 pt-4 border-t border-stone-200 flex items-center justify-between">
-        <p className="t-micro font-normal text-muted max-w-[22ch]">{profile ? 'Updates live as you tick tasks on the phone.' : 'Press Get started on the phone.'}</p>
+        <p className="t-micro font-normal text-muted max-w-[22ch]">{profile ? 'Updates live as you tick tasks on the phone.' : 'Pick a way in on the phone.'}</p>
         <button onClick={() => nav('/demo', { state: { restart: Date.now() } })} className="min-h-10 rounded-full px-3.5 inline-flex items-center gap-1.5 t-small font-semibold text-teal-900 bg-teal-800/[0.06] hover:bg-teal-800/10 transition-colors">
-          <Icon name="refresh" size={15} /> Restart
+          <Icon name="refresh" size={15} /> Start over
         </button>
       </div>
     </div>
@@ -86,7 +86,7 @@ function ScanCard() {
       </div>
       <div>
         <p className="t-h3">Try it on your phone</p>
-        <p className="t-small text-muted mt-1">Point your camera here.<br />It opens straight into the demo.</p>
+        <p className="t-small text-muted mt-1">Point your camera here.<br />Try it, or watch the tour.</p>
       </div>
     </div>
   )

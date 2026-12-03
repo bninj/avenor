@@ -1,7 +1,7 @@
 // The seven stages of buying a first home in England & Wales.
 // Text in [[term|label]] becomes a tappable glossary word.
 
-export type ProType = 'adviser' | 'solicitor' | 'surveyor' | 'agent'
+export type ProType = 'adviser' | 'solicitor' | 'surveyor' | 'agent' | 'trades'
 export type HousePart = 'foundation' | 'walls' | 'windows' | 'door' | 'roof' | 'chimney' | 'garden'
 
 // Each task can carry one action: a screen in the app, an official site, or a word to explain
@@ -39,8 +39,8 @@ export const stages: Stage[] = [
     points: ['Lenders usually lend about 4.5 times your yearly income.', 'Your [[deposit|deposit]] is at least 5% of the price.', 'Budget for [[sdlt|Stamp Duty]], solicitor and survey too.'],
     watch: 'Keep three months of tidy bank statements.',
     tasks: [
-      { id: 'b1', label: 'Add up your savings', hint: 'Include ISAs and gifts', action: { label: 'Saving plan', to: '/money?tab=deposit' } },
-      { id: 'b2', label: 'Check your credit report for free', hint: 'Join the electoral roll', action: { label: 'How to check', href: 'https://www.moneyhelper.org.uk/en/everyday-money/credit/how-to-check-your-credit-report' } },
+      { id: 'b1', label: 'Add up your savings', hint: 'Include savings accounts and money from family', action: { label: 'Saving plan', to: '/money?tab=deposit' } },
+      { id: 'b2', label: 'Check your credit report for free', hint: 'Register to vote. Lenders check it.', action: { label: 'How to check', href: 'https://www.moneyhelper.org.uk/en/everyday-money/credit/how-to-check-your-credit-report' } },
       { id: 'b3', label: 'Work out your upfront cash', hint: 'The real total, not just the deposit', action: { label: 'Calculator', to: '/money?tab=upfront' } },
       { id: 'b4', label: 'Set your price range', action: { label: 'Monthly cost', to: '/money?tab=monthly' } },
     ],
@@ -56,17 +56,17 @@ export const stages: Stage[] = [
   {
     id: 'mortgage',
     n: 2,
-    title: 'Get a mortgage in principle',
+    title: 'Get a lender’s early yes',
     short: 'A lender’s early yes. Sellers take you seriously.',
     weeks: '1 to 7 days',
     cost: 'Usually free',
-    points: ['An [[aip|agreement in principle]] is a lender’s early yes.', 'It takes minutes, and agents ask for it.', 'A [[broker|broker]] compares lenders for you.'],
-    watch: 'Ask for a “soft search”. Other lenders won’t see it.',
+    points: ['An [[aip|agreement in principle]] is a lender’s early yes.', 'It takes about 15 minutes online. Agents ask for it.', 'A [[broker|broker]] compares lenders for you.'],
+    watch: 'Ask for a light credit check, so your score isn’t affected.',
     tasks: [
       { id: 'm1', label: 'Gather payslips and ID', action: { label: 'What they ask', to: '/ask?q=What is an agreement in principle?' } },
       { id: 'm2', label: 'Speak to a mortgage broker', hint: 'Many are free to you', action: { label: 'Find a broker', to: '/pros?type=adviser' } },
       { id: 'm3', label: 'Get your agreement in principle', action: { label: 'What is it', term: 'aip' } },
-      { id: 'm4', label: 'Save the certificate in your documents' },
+      { id: 'm4', label: 'Save the certificate in your documents', action: { label: 'Add it', to: '/documents' } },
     ],
     terms: ['aip', 'broker', 'fixed', 'tracker', 'ltv', 'arrangement-fee'],
     links: [
@@ -110,13 +110,13 @@ export const stages: Stage[] = [
     short: 'Offer with confidence. Get it in writing.',
     weeks: '1 to 2 weeks',
     cost: 'Free',
-    points: ['Offer through the agent, often below asking.', 'Get a [[memorandum|memorandum of sale]] once accepted.', 'Nothing is binding until [[exchange|exchange]].'],
+    points: ['Offer through the agent, often below the listed price.', 'Get a [[memorandum|memorandum of sale]] once accepted.', 'Nothing is binding until [[exchange|exchange]].'],
     watch: 'Ask for the home to come off the market.',
     tasks: [
       { id: 'o1', label: 'Check what similar homes sold for', action: { label: 'Sold prices', href: 'https://www.gov.uk/search-house-prices' } },
       { id: 'o2', label: 'Decide your opening offer and your limit', action: { label: 'Lesson', to: '/learn?lesson=l3' } },
       { id: 'o3', label: 'Make the offer in writing' },
-      { id: 'o4', label: 'Get the memorandum of sale', action: { label: 'What is it', term: 'memorandum' } },
+      { id: 'o4', label: 'Get the agent’s letter confirming your offer', action: { label: 'What is it', term: 'memorandum' } },
     ],
     terms: ['memorandum', 'gazumping', 'gazundering', 'exchange', 'chain-free'],
     links: [{ label: 'Making an offer', site: 'MoneyHelper', url: 'https://www.moneyhelper.org.uk/en/homes/buying-a-home' }],
@@ -128,14 +128,14 @@ export const stages: Stage[] = [
   {
     id: 'solicitor',
     n: 5,
-    title: 'Instruct a solicitor',
+    title: 'Hire a solicitor',
     short: 'The legal side, made understandable.',
     weeks: '8 to 12 weeks',
     cost: '£1,000 to £2,000',
     points: ['A solicitor handles the legal side: [[conveyancing|conveyancing]].', 'They run [[searches|searches]] and check the [[title|title deeds]].', 'Reply fast. This is often the slowest stage.'],
-    watch: 'Pick one on your lender’s panel.',
+    watch: 'Pick a solicitor your lender already works with.',
     tasks: [
-      { id: 'l1', label: 'Get two fixed-fee quotes', action: { label: 'Find a solicitor', to: '/pros?type=solicitor' } },
+      { id: 'l1', label: 'Get two quotes with a set price', action: { label: 'Find a solicitor', to: '/pros?type=solicitor' } },
       { id: 'l2', label: 'Instruct your solicitor and send ID' },
       { id: 'l3', label: 'Apply for your full mortgage offer', action: { label: 'What is it', term: 'mortgage-offer' } },
       { id: 'l4', label: 'Read the searches summary', action: { label: 'What are searches', term: 'searches' } },
@@ -145,7 +145,7 @@ export const stages: Stage[] = [
       { label: 'Check a solicitor', site: 'SRA', url: 'https://www.sra.org.uk/consumers/register/' },
       { label: 'Conveyancing explained', site: 'GOV.UK', url: 'https://www.gov.uk/buy-sell-your-home/conveyancing' },
     ],
-    pro: { type: 'solicitor', cta: 'Find a conveyancing solicitor' },
+    pro: { type: 'solicitor', cta: 'Find a property solicitor' },
     part: 'roof',
     partLabel: 'Roof on', reward: 'the roof',
     premiumTip: 'Upload legal letters, get the key points.',
@@ -157,20 +157,20 @@ export const stages: Stage[] = [
     short: 'Find problems before they’re yours.',
     weeks: '1 to 2 weeks',
     cost: '£400 to £1,500',
-    points: ['The lender’s [[valuation|valuation]] protects the lender, not you.', 'A [[survey|RICS survey]] checks the home itself.', 'Found a problem? Renegotiate the price.'],
-    watch: 'Victorian terrace? Choose a Level 3.',
+    points: ['The lender’s [[valuation|valuation]] protects the lender, not you.', 'A [[survey|home survey]] checks the home itself.', 'Found a problem? Ask for a lower price.'],
+    watch: 'Older house? Choose the most detailed survey (Level 3).',
     tasks: [
       { id: 'v1', label: 'Choose a survey level', action: { label: 'Which level', to: '/ask?q=Level 2 or Level 3 survey?' } },
-      { id: 'v2', label: 'Book a RICS surveyor', action: { label: 'Find a surveyor', to: '/pros?type=surveyor' } },
+      { id: 'v2', label: 'Book a qualified surveyor', action: { label: 'Find a surveyor', to: '/pros?type=surveyor' } },
       { id: 'v3', label: 'Read the report', action: { label: 'Lesson', to: '/learn?lesson=l4' } },
-      { id: 'v4', label: 'Renegotiate or move forward' },
+      { id: 'v4', label: 'Ask for a lower price, or carry on' },
     ],
     terms: ['survey', 'valuation', 'gazundering', 'buildings-insurance'],
     links: [
       { label: 'Survey levels explained', site: 'RICS', url: 'https://www.ricsfirms.com/' },
       { label: 'Types of survey', site: 'MoneyHelper', url: 'https://www.moneyhelper.org.uk/en/homes/buying-a-home' },
     ],
-    pro: { type: 'surveyor', cta: 'Find a RICS surveyor' },
+    pro: { type: 'surveyor', cta: 'Find a qualified surveyor' },
     part: 'chimney',
     partLabel: 'Checked and sound', reward: 'the chimney',
     premiumTip: 'A traffic-light summary of your survey.',
@@ -178,7 +178,7 @@ export const stages: Stage[] = [
   {
     id: 'completion',
     n: 7,
-    title: 'Exchange and get the keys',
+    title: 'Sign the deal and get your keys',
     short: 'Sign, pay, pick up your keys.',
     weeks: '1 to 4 weeks',
     cost: 'Removals and your deposit',
@@ -189,6 +189,7 @@ export const stages: Stage[] = [
       { id: 'c2', label: 'Sign your contract and transfer the deposit', action: { label: 'Exchange explained', term: 'exchange' } },
       { id: 'c3', label: 'Book removals for completion day' },
       { id: 'c4', label: 'Collect your keys' },
+      { id: 'c5', label: 'Book a locksmith or handyman for moving day', hint: 'New locks, shelves, small fixes', action: { label: 'Find trades', to: '/pros?type=trades' } },
     ],
     terms: ['exchange', 'completion', 'buildings-insurance', 'sdlt'],
     links: [{ label: 'Stamp Duty: pay and file', site: 'GOV.UK', url: 'https://www.gov.uk/stamp-duty-land-tax' }],

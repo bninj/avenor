@@ -1,6 +1,6 @@
 // Help and FAQ, in plain English.
 export const faq: { q: string; a: string }[] = [
-  { q: 'Is Sovarna financial advice?', a: 'No. We explain each step in plain English and link to official guidance. For advice about your own situation, speak to a regulated professional, like a mortgage adviser.' },
+  { q: 'Is Sovarna financial advice?', a: 'No. We explain each step in plain English and link to official guidance. For advice about your own situation, speak to a qualified, checked adviser, like a mortgage adviser.' },
   { q: 'Is it free?', a: 'Yes. The seven stage guides, checklists, glossary and calculators are free. Premium adds every lesson, document explainers and direct contact details for professionals.' },
   { q: 'How do you check the professionals?', a: 'We check the official register when they join. FCA for mortgage advisers, SRA or CLC for solicitors and conveyancers, RICS for surveyors and Propertymark for estate agents. The profiles in this demo are made up.' },
   { q: 'Do professionals pay to be listed?', a: 'They pay a small fee when you ask for an introduction. Nobody can pay to appear higher up.' },

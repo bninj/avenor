@@ -35,6 +35,10 @@ const paths: Record<string, React.ReactNode> = {
   report: <><rect x="5.5" y="4" width="13" height="16.5" rx="2" /><path d="M9 4V3h6v1M8.5 10.5l1.5 1.5 2.5-3M8.5 16h7M14 11h1.5" /></>,
   compare: <><rect x="3.5" y="5" width="7" height="14" rx="1.5" /><rect x="13.5" y="5" width="7" height="14" rx="1.5" /><path d="M6 9h2M6 12h2M16 9h2M16 12h2" /></>,
   gift: <><rect x="4" y="9" width="16" height="11" rx="1.5" /><path d="M3 9h18M12 9v11M12 9c-1.5-3-5-3.5-5-1.2C7 9 12 9 12 9zM12 9c1.5-3 5-3.5 5-1.2C17 9 12 9 12 9z" /></>,
+  calendar: <><rect x="4" y="5.5" width="16" height="14.5" rx="2" /><path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5" /><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01" /></>,
+  wrench: <path d="M14.5 6.5a3.5 3.5 0 0 0-4.6 4.6L5 16l3 3 4.9-4.9a3.5 3.5 0 0 0 4.6-4.6l-2.2 2.2-2.1-.7-.7-2.1z" />,
+  plus: <path d="M12 5.5v13M5.5 12h13" />,
+  edit: <><path d="M5 19h3.5L18.5 9 15 5.5l-10 10z" /><path d="m13 7.5 3.5 3.5" /></>,
   door: <><path d="M6 20.5V5.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v15M4 20.5h16" /><path d="M14.5 12.5h.01" /></>,
 }
 

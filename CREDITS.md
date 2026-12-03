@@ -20,11 +20,11 @@ All photos were colour-graded and resized for the app. Licences require attribut
 - Switzer by Indian Type Foundry, free under the ITF Free Font License. Loaded from the Fontshare CDN (api.fontshare.com), not stored in this repo.
 
 ## Map
-- Map data © OpenStreetMap contributors (ODbL). Tiles from tile.openstreetmap.org.
+- Map data © OpenStreetMap contributors (ODbL). Map tiles from OpenFreeMap (free, no key), drawn with MapLibre GL.
 
 ## Data
 - Stamp Duty rates: GOV.UK, "Stamp Duty Land Tax: residential property rates" (England & Northern Ireland), checked 17 November 2026.
 - Professionals, reviews and area prices in the app are invented demo content.
 
 ## Libraries
-React, Vite, Tailwind CSS, Motion, three.js, React Three Fiber, Leaflet, React Leaflet, Zustand, qrcode.
+React, Vite, Tailwind CSS, Motion, three.js, React Three Fiber, MapLibre GL, Zustand, qrcode.

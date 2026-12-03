@@ -23,9 +23,13 @@ export default function Money() {
   const raw = params.get('tab')
   const tab: Tab = TABS.some((t) => t.id === raw) ? (raw as Tab) : 'upfront'
   const profile = useApp((s) => s.profile)
-  const [price, setPrice] = useState(profile?.budget ?? 225_000)
+  const updateProfile = useApp((s) => s.updateProfile)
+  // One set of numbers across the app: the price here is your budget, and changing it updates your plan
+  const price = profile?.budget ?? 225_000
+  const setPrice = (budget: number) => updateProfile({ budget })
+  const firstTime = profile?.firstTime ?? true
+  const setFirstTime = (v: boolean) => updateProfile({ firstTime: v })
   const [depPct, setDepPct] = useState(10)
-  const [firstTime, setFirstTime] = useState(profile?.firstTime ?? true)
 
   return (
     <Screen>
@@ -46,10 +50,10 @@ export default function Money() {
       {/* Shared price input */}
       <div className="px-5">
         <div className="flex items-baseline justify-between">
-          <span className="t-small text-muted">Home price</span>
+          <span className="t-small text-muted">Your budget</span>
           <span className="t-h1 num">{gbp(price)}</span>
         </div>
-        <input aria-label="Home price" type="range" min={80_000} max={600_000} step={5_000} value={price} onChange={(e) => setPrice(+e.target.value)} className="range mt-1" style={{ ['--fill' as string]: `${((price - 80_000) / 520_000) * 100}%` }} />
+        <input aria-label="Your budget" type="range" min={80_000} max={600_000} step={5_000} value={price} onChange={(e) => setPrice(+e.target.value)} className="range mt-1" style={{ ['--fill' as string]: `${((price - 80_000) / 520_000) * 100}%` }} />
         {tab !== 'stamp' && (
           <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <span className="t-small text-muted">Deposit</span>
@@ -161,14 +165,14 @@ function Stamp({ price, firstTime }: { price: number; firstTime: boolean }) {
       {firstTime && saving > 0 && (
         <div className="rounded-2xl bg-teal-50 p-4 flex gap-3 items-start mb-5">
           <span className="text-teal-700 mt-0.5"><Icon name="check" size={18} stroke={2.4} /></span>
-          <p className="t-small">First-time buyer relief saves you <b className="font-semibold num">{gbp(saving)}</b>.</p>
+          <p className="t-small">As a first-time buyer you save <b className="font-semibold num">{gbp(saving)}</b>.</p>
         </div>
       )}
       {firstTime && price > rates.sdltFirstTime.maxPrice && (
         <div className="rounded-2xl bg-gold-100 p-4 t-small mb-5">Over {gbp(rates.sdltFirstTime.maxPrice)}, normal rates apply.</div>
       )}
       <h3 className="t-h3 mb-1">How it’s worked out</h3>
-      <p className="t-small text-muted mb-2">Each rate applies only to its slice.</p>
+      <p className="t-small text-muted mb-2">Each rate only applies to that part of the price.</p>
       <ul className="divide-y divide-stone-200">
         {(firstTime && price <= rates.sdltFirstTime.maxPrice ? rates.sdltFirstTime.bands : rates.sdltStandard).map((b, i, arr) => {
           const from = i ? arr[i - 1].upTo : 0
@@ -195,7 +199,7 @@ function Monthly({ price, depPct }: { price: number; depPct: number }) {
     <>
       <Hero label="Monthly repayment" value={gbp(m)} sub={<>On a <button className="term" onClick={() => openTerm('repayment')}>repayment mortgage</button> of {gbp(loan)}.</>} />
       <Slider label="Interest rate" value={`${rate.toFixed(1)}%`} min={1} max={8} step={0.1} v={rate} set={setRate} />
-      <Slider label="Mortgage term" value={`${years} years`} min={10} max={40} step={1} v={years} set={setYears} />
+      <Slider label="Years to pay it back" value={`${years} years`} min={10} max={40} step={1} v={years} set={setYears} />
       <div className="mt-4 grid grid-cols-2 gap-2.5">
         <div className="rounded-2xl bg-stone-50 p-4"><p className="t-micro text-muted mb-1">Total repaid</p><p className="font-semibold num">{gbp(m * years * 12)}</p></div>
         <div className="rounded-2xl bg-stone-50 p-4"><p className="t-micro text-muted mb-1">Of which interest</p><p className="font-semibold num">{gbp(m * years * 12 - loan)}</p></div>
@@ -226,7 +230,7 @@ function Saving({ price, depPct, saved, firstTime }: { price: number; depPct: nu
         <span className="flex-1 t-small">A <b className="font-semibold">Lifetime ISA</b> adds a government bonus.</span>
         <Icon name="right" size={18} className="text-muted" />
       </button>
-      <button onClick={() => nav('/premium')} className="mt-3 w-full t-small font-semibold text-teal-700 min-h-11">Monthly saving plan with Premium</button>
+      {useApp.getState().plan === 'free' && <button onClick={() => nav('/premium')} className="mt-3 w-full t-small font-semibold text-teal-700 min-h-11">Monthly saving plan with Premium</button>}
     </>
   )
 }
